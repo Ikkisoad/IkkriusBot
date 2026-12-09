@@ -1,0 +1,48 @@
+# Waiting on you
+
+The questions for the owner from [ROADMAP.md](ROADMAP.md), each linked to its item, in the
+roadmap's order. Answer after a question, here. Each answer becomes an item in the roadmap (or a
+note that it's kept as it is), and its question comes off this list.
+
+**This file is the owner's to edit.** Claude never writes to it while it has changes not yet
+committed: the questions of items landed meanwhile wait, and are added once your answers are
+taken in. So save, then say so.
+
+**Tier A**
+- [N3](ROADMAP.md#n3) (the Linux build, `make`, can't link; not built yet). Your choices:
+  - Keep the Linux build and fix the Makefile, or drop it: take the Linux steps out of the README
+    and RULES.md 18, and remove the `Makefile`? Provisional default: fix it, since the README and
+    RULES.md still describe it.
+
+**Tier B**
+- [N4](ROADMAP.md#n4) (the docs say the stats pick the strategy; not built yet). Your choices:
+  - Fix the docs to say the bot always plays Adaptive (MutaHive or HiveTech only when forced), or
+    wire `Stats::readStrategy()` in so the bot picks its build per opponent and map from
+    `strats-v1.csv`? Provisional default: fix the docs, since Adaptive already learns which
+    compositions to play.
+- [N5](ROADMAP.md#n5) (files committed against RULES.md 14; not built yet). Your choices:
+  - `strats-v1.csv`: keep committing it, as your stats commits have done, and change rule 14 to
+    say so, or take it out of git (it stays on disk)? Provisional default: keep committing it.
+  - `bin/IkkriusBot.exe` and `bin/IkkriusBot_d.exe`: keep them in git, or take them out (they
+    stay on disk, and each build stops showing up as a change)? Provisional default: keep them,
+    as today.
+
+**Tier C**
+- [N6](ROADMAP.md#n6) (learning against a Random opponent; not built yet). Your choices:
+  - Who is the bot meant to play: the built-in AI on Random, as the README's automatic matches
+    set up, or other bots on a ladder or in a tournament (which one)? Provisional default: the
+    built-in AI on Random, the only opponent in the stats and logs so far. It decides which games
+    count for [N7](ROADMAP.md#n7) and how much N6 matters.
+  - Against a Random opponent, should the game's result go to the learning of the race actually
+    met, or should Random opponents keep one shared population, as today? Provisional default:
+    the race actually met.
+- [N7](ROADMAP.md#n7) (Adaptive wins one game in four against Terran; not built yet). Your
+  choices:
+  - Give each change to how the bot plays a new revision name in the match logs
+    (`surplus-pressure-v5` since 24 September 2026), so its games can be told from the last
+    build's, or give the bot a version number? Provisional default: a new revision name per
+    change, as `queen-air-v4` and `surplus-pressure-v5` were.
+
+**Tier D**
+
+**Tier E**
