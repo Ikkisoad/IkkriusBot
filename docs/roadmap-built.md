@@ -121,6 +121,52 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
 
 ## B. Small improvements
 
+### N4. The docs say the stats pick the strategy; the bot always plays Adaptive
+
+- <a id="n4"></a>N4. **The docs say the stats pick the strategy; the bot always plays Adaptive
+  (S).** Added 9 December 2026, from the README's features ("Win-rate logging per opponent × race
+  × map × strategy, used to pick the best strategy next game"), checked against
+  `StarterBot::onStart()`.
+  - The code: `onStart()` always picks Adaptive, or MutaHive or HiveTech when `IKKRIUS_STRATEGY`
+    names them. `Stats::readStrategy()` is never called; `onEnd()` still writes each result to
+    `strats-v1.csv`.
+  - The docs say otherwise in four places: the README's features; `docs/ARCHITECTURE.md` ("reads
+    historical stats to pick the best build order for the opponent/map", and a game-start flow
+    and a note saying Overpool is hardcoded); the "Strategy Selection" note in
+    `docs/BUILD_ORDERS.md` (Overpool hardcoded); and `docs/CONTRIBUTING.md` ("Currently
+    `StarterBot::onStart()` hardcodes `BuildOrderType::Overpool`", and step 5 of adding a build
+    order). ARCHITECTURE's module diagram also stops at the pool rushes, Overpool and Genetic.
+  - The docs say what the code does (provisional default), or the stats are wired in to choose
+    the build (a question in [QUESTIONS.md](../QUESTIONS.md); then this item grows to M).
+  - **Done when:** the README, ARCHITECTURE, BUILD_ORDERS and CONTRIBUTING describe the choice of
+    build as `onStart()` makes it.
+  - ✅ **Built (11 December 2026), with the provisional default: the docs say what the code
+    does.** No code changed.
+    - **How the build is chosen** (as `onStart()` does it): Adaptive, unless `IKKRIUS_STRATEGY`
+      is exactly `MutaHive` or `HiveTech` (case-sensitive; any other value plays Adaptive). The
+      pool rushes, Overpool and Genetic are still in `BuildOrderFactory` but are played only by
+      changing `selectedBuildOrder` in `onStart()`. Inside Adaptive, `IKKRIUS_COMP` locks a
+      composition (a name or 1–14) and `IKKRIUS_LEARNING=0` plays without exploring.
+      `onEnd()` writes each result to `strats-v1.csv`; only `tools/analyze_stats.py` reads it.
+    - **README:** the opening line and the features say Adaptive is the default and the stats
+      aren't read to pick the build; the project tree lists Adaptive, HiveTech, MutaHive and
+      `learning/` (Genetic is no longer called "Adaptive").
+    - **ARCHITECTURE:** the module diagram has Adaptive, HiveTech, MutaHive and the Learning
+      module; strategy selection, the factory, the Stats section and the game-start flow follow
+      `onStart()` and `onEnd()`; the "hardcoded to Overpool" notes are gone.
+    - **BUILD_ORDERS:** "Strategy Selection" is a table of the `IKKRIUS_STRATEGY` values and
+      the build each plays, with a note that the stats don't choose it.
+    - **CONTRIBUTING:** step 5 of adding a build order is now "Make it playable" (an
+      `IKKRIUS_STRATEGY` value in `onStart()`, or a new default); "Wiring adaptive strategy
+      selection" became "Reading the stats" (`tools/analyze_stats.py`). Whether the stats file
+      is committed (its "gitignored" line, and RULES.md 14) is left to N5.
+    - **Tests:** none (docs only). The four files and RULES.md were searched for readStrategy,
+      hardcode, Overpool, best strategy, bootstrap, wire, pick and select; every hit left is
+      accurate.
+    - **Try by hand:** read the README's features and BUILD_ORDERS' Strategy Selection.
+    - **For you to decide:** whether the stats should pick the build after all (the question
+      on N4 in [QUESTIONS.md](../QUESTIONS.md) stays open; that would be a new item).
+
 ## C. Bigger improvements
 
 ## D. New strategies and features (last)

@@ -90,7 +90,6 @@ items wait for that one to land first (they change the same code).
 - N3 (S) - the Linux build (make) can't link (waits on you: this PC has no mingw-w64, make or WSL to check a fix on; see QUESTIONS.md)
 
 **Tier B**
-- N4 (S) - the docs say the stats pick the strategy; the bot always plays Adaptive
 - N5 (S) - RULES.md says the stats file is never committed; it is
 
 **Tier C**
@@ -155,23 +154,7 @@ Checked and not added:
     Release | Win32 build still builds.
 
 #### B. Small improvements
-- <a id="n4"></a>N4. **The docs say the stats pick the strategy; the bot always plays Adaptive
-  (S).** Added 9 December 2026, from the README's features ("Win-rate logging per opponent × race
-  × map × strategy, used to pick the best strategy next game"), checked against
-  `StarterBot::onStart()`.
-  - The code: `onStart()` always picks Adaptive, or MutaHive or HiveTech when `IKKRIUS_STRATEGY`
-    names them. `Stats::readStrategy()` is never called; `onEnd()` still writes each result to
-    `strats-v1.csv`.
-  - The docs say otherwise in four places: the README's features; `docs/ARCHITECTURE.md` ("reads
-    historical stats to pick the best build order for the opponent/map", and a game-start flow
-    and a note saying Overpool is hardcoded); the "Strategy Selection" note in
-    `docs/BUILD_ORDERS.md` (Overpool hardcoded); and `docs/CONTRIBUTING.md` ("Currently
-    `StarterBot::onStart()` hardcodes `BuildOrderType::Overpool`", and step 5 of adding a build
-    order). ARCHITECTURE's module diagram also stops at the pool rushes, Overpool and Genetic.
-  - The docs say what the code does (provisional default), or the stats are wired in to choose
-    the build (a question in [QUESTIONS.md](QUESTIONS.md); then this item grows to M).
-  - **Done when:** the README, ARCHITECTURE, BUILD_ORDERS and CONTRIBUTING describe the choice of
-    build as `onStart()` makes it.
+- N4. The docs say the stats pick the strategy; the bot always plays Adaptive. ✅ Built 11 December 2026 ([notes](docs/roadmap-built.md#n4-the-docs-say-the-stats-pick-the-strategy-the-bot-always-plays-adaptive)).
 - <a id="n5"></a>N5. **RULES.md says the stats file is never committed; it is (S).** Added
   9 December 2026, from RULES.md 14: "**Stats files are gitignored.**
   `src/starterbot/stats/data/*.csv` is never committed."
@@ -264,6 +247,18 @@ Bugs and gaps found while building something else, not fixed on the way.
   - The `renegade` match-log event, and `units_taken_over` in `tools/analyze_match.py`, count
     our own new Extractors: all 11 renegade events in the last two logs were `Zerg_Extractor`.
   - `BasesTools::GetAllEnemyBasePositions()` is defined but not declared in `BasesTools.h`.
+- Found while building N4 (11 December 2026):
+  - The README's features say Adaptive has "nine Zerg army compositions"; there are fourteen,
+    as its own Adaptive section and BUILD_ORDERS say. The comment in `Adaptive.h` says nine too.
+  - CONTRIBUTING's step 1 header sample includes `"../../src/starterbot/BuildOrder.h"`; the real
+    path is `"../../../visualstudio/src/starterbot/BuildOrder.h"`.
+  - BUILD_ORDERS shows `virtual std::string GetName() = 0;`; the real one is `GetName() const`.
+  - BUILD_ORDERS ("every build order strategy") has no HiveTech or MutaHive section; they are
+    described only in the README.
+  - ARCHITECTURE's diagram and the README's project tree leave out `MatchLog` and
+    `CombatPolicy.h`.
+  - Dead code: `Stats::LogGameStats` and `GetStatsLine` are declared but never defined, and
+    `onStart()` fills `oponentName` and `oponentRace` and never uses them.
 
 ## Later
 Ideas outside the queue, not to be started until you say so.

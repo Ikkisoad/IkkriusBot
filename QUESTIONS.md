@@ -25,7 +25,8 @@ taken in. So save, then say so.
     yourself? Until then N3 waits.
 
 **Tier B**
-- [N4](ROADMAP.md#n4) (the docs say the stats pick the strategy; not built yet). Your choices:
+- [N4](docs/roadmap-built.md#n4-the-docs-say-the-stats-pick-the-strategy-the-bot-always-plays-adaptive) (the docs say the stats pick the strategy; built 11 December 2026 with the
+  provisional default, the docs fixed). Your choices:
   - Fix the docs to say the bot always plays Adaptive (MutaHive or HiveTech only when forced), or
     wire `Stats::readStrategy()` in so the bot picks its build per opponent and map from
     `strats-v1.csv`? Provisional default: fix the docs, since Adaptive already learns which
