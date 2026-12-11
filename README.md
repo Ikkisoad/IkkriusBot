@@ -199,7 +199,16 @@ The normal launcher installs `bin/updated/IkkriusBot.exe` if it is newer than th
 installed executable. Close the old bot before restarting the launcher. An already
 running bot cannot acquire the new code or logging.
 
-Run focused checks in a Visual Studio developer PowerShell:
+Run every regression suite with one command, from any shell:
+
+```powershell
+python tests/run_all.py
+```
+
+It finds Visual Studio's C++ tools and loads them itself when `cl` isn't on PATH, runs the nine
+suites, and prints which passed (`python tests/run_all.py micro mining` runs only the suites
+whose names contain those words). Each suite can also run on its own, from a Visual Studio
+developer PowerShell:
 
 ```powershell
 python tests/production_regression.py
@@ -209,6 +218,8 @@ python tests/logging_regression.py
 python tests/queen_air_regression.py
 python tests/air_micro_regression.py
 python tests/mining_regression.py
+python tests/placement_regression.py
+python tests/learning_regression.py
 ```
 
 The build also adds macro Hatcheries when larvae limit production and lowers gas staffing
