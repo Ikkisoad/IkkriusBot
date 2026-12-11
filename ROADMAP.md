@@ -87,7 +87,7 @@ The queue at a glance, in its order. "being built" items are in a worktree now; 
 items wait for that one to land first (they change the same code).
 
 **Tier A**
-- N3 (S) - the Linux build (make) can't link
+- N3 (S) - the Linux build (make) can't link (waits on you: this PC has no mingw-w64, make or WSL to check a fix on; see QUESTIONS.md)
 
 **Tier B**
 - N4 (S) - the docs say the stats pick the strategy; the bot always plays Adaptive

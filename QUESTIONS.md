@@ -18,6 +18,11 @@ taken in. So save, then say so.
   - Keep the Linux build and fix the Makefile, or drop it: take the Linux steps out of the README
     and RULES.md 18, and remove the `Makefile`? Provisional default: fix it, since the README and
     RULES.md still describe it.
+  - If it stays: this PC has no mingw-w64, `make` or WSL (checked 11 December 2026), so a fix
+    can't be checked here. May Claude install a toolchain to check it with (MSYS2 from msys2.org,
+    an installer of about 100 MB, then its `mingw-w64-i686-gcc` and `make` packages, a few
+    hundred MB more; GPL and BSD-style licences), or will you check `make` on a Linux machine
+    yourself? Until then N3 waits.
 
 **Tier B**
 - [N4](ROADMAP.md#n4) (the docs say the stats pick the strategy; not built yet). Your choices:
