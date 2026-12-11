@@ -33,8 +33,8 @@ STARTcraft), roughly in order. This file is updated as items land.
 
 What's waiting on you, then the work queue, ranked in tiers A to E.
 
-Built items' notes will be kept in docs/roadmap-built.md, in this file's order, once the first
-item lands: each leaves a one-line stub here that links to them.
+Built items' notes are kept in [docs/roadmap-built.md](docs/roadmap-built.md), in this file's order: each
+leaves a one-line stub here that links to them.
 
 Size: **S** is up to a day, **M** a few days, **L** a week or more.
 
@@ -65,8 +65,9 @@ tools are Python (`tests/`, `tools/`), the project's own choice.
   `"/c/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/MSBuild.exe" visualstudio/IkkriusBot.sln -p:Configuration=Release -p:Platform=Win32 -m`).
   A running bot locks the exe: ask before closing StarCraft or the bot, and never stop ones you
   didn't start.
-- **Tests:** `python tests/<suite>_regression.py` for each suite, from a Visual Studio developer
-  PowerShell (they compile with `cl`). A change to behaviour updates its suite in the same change.
+- **Tests:** `python tests/run_all.py` runs all nine suites from any shell (it loads Visual
+  Studio's `cl` itself); `python tests/<suite>_regression.py` runs one, from a Visual Studio
+  developer PowerShell. A change to behaviour updates its suite in the same change.
 - **Play is the proof.** A change to how the bot plays is judged on logged matches
   (`bin\RunStarterBotAndStarcraft.bat`; `IkkriusBot.exe --once` for one match; `IKKRIUS_STRATEGY`
   or `IKKRIUS_COMP` to force a build or a composition), summed up by `tools/analyze_match.py` and
@@ -86,7 +87,6 @@ The queue at a glance, in its order. "being built" items are in a worktree now; 
 items wait for that one to land first (they change the same code).
 
 **Tier A**
-- N1 (S) - check that all nine regression suites pass, and run them in one command
 - N2 (M) - the base lists keep destroyed bases
 - N3 (S) - the Linux build (make) can't link
 
@@ -135,21 +135,7 @@ Checked and not added:
 - **MutaHive's and HiveTech's low win rates** are in Later: they're played only when forced.
 
 #### A. Top priority: crashes, timeouts, broken builds and bugs
-- <a id="n1"></a>N1. **Check that all nine regression suites pass, and run them in one command
-  (S).** Added 9 December 2026, from the Claude sessions of 26–27 September 2026 that landed the
-  last patches: "I didn't re-run that test after the rename." (`learning_regression.py`, in
-  `d3a1bb5`) and "`python tests/micro_regression.py` failed because it calls `cl` and that isn't
-  on PATH in this shell." (the combat patch, committed as `f21b3c6`).
-  - The suites compile pieces of the bot with fakes for BWAPI, using `cl` (two fall back to
-    `g++`). Most sessions that landed patches ran only some of them, or loaded Visual Studio's
-    `vcvars` by hand first. The README lists seven of the nine: `placement_regression.py` and
-    `learning_regression.py` are missing.
-  - Run every suite once on `main` and fix any that fail. As far as the sessions show, the
-    3 October combat change and `learning_regression.py` after its Windows rename were never run.
-  - One command runs all nine, loads the Visual Studio build tools itself when `cl` isn't on
-    PATH, and says which suites passed. The README names it and all nine suites.
-  - **Done when:** that command, started from a plain shell, reports nine suites passed on
-    `main`, and the README lists it.
+- N1. Check that all nine regression suites pass, and run them in one command. ✅ Built 11 December 2026 ([notes](docs/roadmap-built.md#n1-check-that-all-nine-regression-suites-pass-and-run-them-in-one-command)).
 - <a id="n2"></a>N2. **The base lists keep destroyed bases (M).** Added 9 December 2026, from two
   notes in `visualstudio/BasesTools.cpp`: "TODO remove destroyed bases" (line 14) and "Not
   working properly" (line 69, over `VerifyEnemyBases`).
