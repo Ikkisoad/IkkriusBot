@@ -44,6 +44,81 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
     - **The README** now names the command and lists all nine suites, `placement_regression.py`
       and `learning_regression.py` included.
 
+### N2. The base lists keep destroyed bases
+
+- <a id="n2"></a>N2. **The base lists keep destroyed bases (M).** Added 9 December 2026, from two
+  notes in `visualstudio/BasesTools.cpp`: "TODO remove destroyed bases" (line 14) and "Not
+  working properly" (line 69, over `VerifyEnemyBases`).
+  - **Our bases:** `SetOurBasePosition` only adds a base that has a Hatchery of ours, and nothing
+    takes one off. Overlords spread one per base (`OverlordSpread` in `micro.cpp`), so they keep
+    flying to a base after it is lost.
+  - **Enemy bases:** a known enemy base is dropped only when the one tile at its stored position
+    is in sight with no enemy building on it. `GetEnemyBasePosition()` hands the first one on the
+    list to the army, the scouts and the raids. The 24 September change stopped it erasing while
+    it looped; what else "isn't working" isn't written down, so find that first.
+  - A lost base of ours leaves our list. An enemy base is judged by the whole base area (as
+    `IsAreaEnemyBase` already does), so a base whose buildings were all killed is dropped, and a
+    live one whose buildings sit off the stored tile is kept.
+  - **Done when:** a regression suite checks the three cases (our lost base, a destroyed enemy
+    base, a live enemy base built off the stored tile), and the notes say what "not working
+    properly" was.
+  - ✅ **Built (11 December 2026).** The army, the scouts and the raids that have no nearer
+    target now head for the depot of the first enemy base found (its Hatchery, Nexus or Command
+    Center while that stands), not for the first enemy building ever seen. A base stays known
+    while any of its buildings may still stand, and is dropped once all of them are destroyed or
+    seen gone; the army then moves on to the next known base instead of wandering. Our own bases
+    leave our list when their Hatchery dies, so Overlords stop flying to them.
+    - **What "not working properly" was.** From the code and its history:
+      - When the note was written (`03cc2a3`, 24 May 2025) the list held BWEM base spots, and
+        each enemy building seen was credited to the *first* base within 1280 px in BWEM's order,
+        not the one it stood in. A base was dropped as soon as the top-left tile of its depot spot
+        was in sight with no enemy building on it, so a base found from a Pylon, a Gateway or an
+        off-spot depot was dropped while it still stood. It came back only when another enemy
+        building came out of the fog; meanwhile `GetEnemyBasePosition()` returned nothing and the
+        army fell back to wandering. The loop also erased from the list it was walking (fixed
+        24 September). *Inference:* what was seen then was the target vanishing while the enemy
+        base stood, the army switching between attacking and wandering.
+      - Since 24 September 2026 (`6074a7a`) the list held the position of every enemy building
+        seen, so it stopped being a list of bases: replaying the 725 September match logs, the
+        first enemy building seen was a depot in only 105 matches, and over a game the target was
+        a depot 31% of the time and some other building 49% (for the other 20% no enemy depot was
+        known yet). When the target died, the army went to the next-oldest building seen,
+        wherever it was.
+      - Also: since `a404bf7` (June 2025) nothing removed a building when it was destroyed;
+        enemy Zerg buildings morphed in sight were never listed (394 of 1,895 in the logs); and
+        nothing ever took a base off our own list.
+    - **How it works now:** `visualstudio/BaseLists.h` (new, no BWAPI or BWEM) keeps the rules.
+      Each enemy building is remembered by unit ID when it shows or morphs, and credited to the
+      nearest base in its BWEM area (a building in an area with no base, like a proxy, counts on
+      its own). It is forgotten when destroyed, when it stops being the enemy's, or when the tile
+      it was last seen on is in sight without it; buildings in the fog are assumed to stand. A
+      Command Center we infest no longer drops the Barracks around it. `SetOurBasePosition()`
+      runs every frame and drops bases whose depot is gone. The two notes are gone from the code.
+    - **Logs:** new `enemy_base_added`, `enemy_base_dropped`, `our_base_added` and
+      `our_base_lost` events; `tools/analyze_match.py` counts `enemy_bases_found`,
+      `enemy_bases_dropped` and `our_bases_lost`.
+    - **Tests:** new `tests/bases_regression.py` compiles the real `BasesTools.cpp` functions
+      against fakes of BWAPI and BWEM (at `/W4 /WX`): a lost natural leaves our list and comes
+      back when retaken; a destroyed enemy base is dropped (and one gone in the fog is kept until
+      its tile is seen empty), the target moving to the next base; a live base built off its
+      stored tile is kept, by its Cannon. It also checks the old faults: the Nexus is targeted
+      rather than the first Pylon seen, a building counts for the nearest base in its area, a
+      proxy counts on its own, a refinery turned back into a geyser is forgotten, a Command
+      Center flown to the natural counts there. Four rules mutated in a scratch copy each made
+      the suite fail. `logging_regression.py` checks the new counts. `python tests/run_all.py`:
+      10 of 10 suites pass. The Release | Win32 build has no warnings.
+    - **Try by hand:** play a few matches. The army should head for the enemy's depot first,
+      not the first Pylon or Bunker spotted, and move on to the next base once one is cleared.
+      Overlords should leave a base we lost. In `tools/analyze_match.py`, `enemy_bases_dropped`
+      and `our_bases_lost` should be above 0 in games where bases die. Watch for an army stuck on
+      a remembered building it can't reach on foot (an island, a lifted Terran building over
+      cliffs), a risk that was there before too. Guardian siege may pick different targets: it
+      skips depots within 320 px of `GetEnemyBasePosition()`, now the main's depot.
+    - **For you to decide:** the army goes to the *first* enemy base found (usually the main),
+      as before, not the known base nearest to it; a question in [QUESTIONS.md](../QUESTIONS.md).
+      Also chosen here: "the whole base area" is the BWEM area, each building counted for the
+      nearest base in it; a base is dropped only once all its known buildings are gone.
+
 ## B. Small improvements
 
 ## C. Bigger improvements

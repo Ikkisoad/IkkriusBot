@@ -65,7 +65,7 @@ tools are Python (`tests/`, `tools/`), the project's own choice.
   `"/c/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/MSBuild.exe" visualstudio/IkkriusBot.sln -p:Configuration=Release -p:Platform=Win32 -m`).
   A running bot locks the exe: ask before closing StarCraft or the bot, and never stop ones you
   didn't start.
-- **Tests:** `python tests/run_all.py` runs all nine suites from any shell (it loads Visual
+- **Tests:** `python tests/run_all.py` runs every suite from any shell (it loads Visual
   Studio's `cl` itself); `python tests/<suite>_regression.py` runs one, from a Visual Studio
   developer PowerShell. A change to behaviour updates its suite in the same change.
 - **Play is the proof.** A change to how the bot plays is judged on logged matches
@@ -87,7 +87,6 @@ The queue at a glance, in its order. "being built" items are in a worktree now; 
 items wait for that one to land first (they change the same code).
 
 **Tier A**
-- N2 (M) - the base lists keep destroyed bases
 - N3 (S) - the Linux build (make) can't link
 
 **Tier B**
@@ -136,22 +135,7 @@ Checked and not added:
 
 #### A. Top priority: crashes, timeouts, broken builds and bugs
 - N1. Check that all nine regression suites pass, and run them in one command. ✅ Built 11 December 2026 ([notes](docs/roadmap-built.md#n1-check-that-all-nine-regression-suites-pass-and-run-them-in-one-command)).
-- <a id="n2"></a>N2. **The base lists keep destroyed bases (M).** Added 9 December 2026, from two
-  notes in `visualstudio/BasesTools.cpp`: "TODO remove destroyed bases" (line 14) and "Not
-  working properly" (line 69, over `VerifyEnemyBases`).
-  - **Our bases:** `SetOurBasePosition` only adds a base that has a Hatchery of ours, and nothing
-    takes one off. Overlords spread one per base (`OverlordSpread` in `micro.cpp`), so they keep
-    flying to a base after it is lost.
-  - **Enemy bases:** a known enemy base is dropped only when the one tile at its stored position
-    is in sight with no enemy building on it. `GetEnemyBasePosition()` hands the first one on the
-    list to the army, the scouts and the raids. The 24 September change stopped it erasing while
-    it looped; what else "isn't working" isn't written down, so find that first.
-  - A lost base of ours leaves our list. An enemy base is judged by the whole base area (as
-    `IsAreaEnemyBase` already does), so a base whose buildings were all killed is dropped, and a
-    live one whose buildings sit off the stored tile is kept.
-  - **Done when:** a regression suite checks the three cases (our lost base, a destroyed enemy
-    base, a live enemy base built off the stored tile), and the notes say what "not working
-    properly" was.
+- N2. The base lists keep destroyed bases. ✅ Built 11 December 2026 ([notes](docs/roadmap-built.md#n2-the-base-lists-keep-destroyed-bases)).
 - <a id="n3"></a>N3. **The Linux build (`make`) can't link (S).** Added 9 December 2026, from the
   README's Linux setup ("**Linux**: `mingw-w64` + `wine` (cross-compiles a Windows `.exe` run
   under Wine)") and RULES.md 18 ("The Linux Makefile uses `find` and picks it up
@@ -269,6 +253,17 @@ Bugs and gaps found while building something else, not fixed on the way.
   all against Protoss on one map.
 - The 26 September build warned about signed/unsigned comparisons in `MapTools.cpp`
   (lines 199–210).
+- Found while building N2 (11 December 2026):
+  - `BasesTools::OnUnitDestroyed`, which tells BWEM about mined-out minerals and destroyed
+    special buildings, hasn't been called since `a404bf7` (June 2025).
+  - `StarterBot::onStart` calls `BasesTools::SetOurBasePosition()` before
+    `BasesTools::Initialize()`, so that call does nothing (harmless: the list is now refreshed
+    every frame).
+  - `micro.cpp` keeps its own `enemyDepots` list, against RULES.md 4 (`BasesTools` is the
+    authority on base positions).
+  - The `renegade` match-log event, and `units_taken_over` in `tools/analyze_match.py`, count
+    our own new Extractors: all 11 renegade events in the last two logs were `Zerg_Extractor`.
+  - `BasesTools::GetAllEnemyBasePositions()` is defined but not declared in `BasesTools.h`.
 
 ## Later
 Ideas outside the queue, not to be started until you say so.

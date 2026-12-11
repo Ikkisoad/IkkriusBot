@@ -9,6 +9,11 @@ committed: the questions of items landed meanwhile wait, and are added once your
 taken in. So save, then say so.
 
 **Tier A**
+- [N2](docs/roadmap-built.md#n2-the-base-lists-keep-destroyed-bases) (the base lists; built
+  11 December 2026). Your choices:
+  - The army, scouts and raids go to the *first* enemy base found (usually the main), at its
+    depot, as before. Keep that, or send them to the known enemy base nearest to the army?
+    Built: the first base found.
 - [N3](ROADMAP.md#n3) (the Linux build, `make`, can't link; not built yet). Your choices:
   - Keep the Linux build and fix the Makefile, or drop it: take the Linux steps out of the README
     and RULES.md 18, and remove the `Makefile`? Provisional default: fix it, since the README and
