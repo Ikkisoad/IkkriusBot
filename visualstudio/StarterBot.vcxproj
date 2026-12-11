@@ -56,6 +56,7 @@
     <ClInclude Include="..\src\starterbot\buildorders\MutaHive.h" />
     <ClInclude Include="..\src\starterbot\buildorders\Adaptive.h" />
     <ClInclude Include="..\src\starterbot\learning\Learning.h" />
+    <ClInclude Include="BaseLists.h" />
     <ClInclude Include="BasesTools.h" />
     <ClInclude Include="src\starterbot\BuildOrder.h" />
   </ItemGroup>

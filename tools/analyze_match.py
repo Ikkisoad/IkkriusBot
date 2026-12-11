@@ -66,6 +66,9 @@ def summarize(path):
         "drone_defenses": sum(r.get("event") == "drone_defense" for r in records),
         "static_assaults": sum(r.get("event") == "static_assault" for r in records),
         "units_taken_over": sum(r.get("event") == "renegade" for r in records),
+        "enemy_bases_found": sum(r.get("event") == "enemy_base_added" for r in records),
+        "enemy_bases_dropped": sum(r.get("event") == "enemy_base_dropped" for r in records),
+        "our_bases_lost": sum(r.get("event") == "our_base_lost" for r in records),
         "opener": next((r.get("detail") for r in records if r.get("event") == "opener"), "pool_first"),
         "last_queen_support": support[-1] if support else None,
         "sampled_failures": [{"action": a, "type": t, "reason": reason, "samples": n}

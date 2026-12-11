@@ -26,8 +26,11 @@ namespace BasesTools {
 	BWAPI::TilePosition GetFifthBasePosition();
 	std::vector<BWAPI::Position> GetBWEMBases();
 	void OnUnitDestroyed(BWAPI::Unit unit);
-	// Add getter and setter for enemy base position
-	void SetEnemyBasePosition(const BWAPI::Position& pos);
+	// Enemy bases are known from the enemy buildings seen in them: remember each one seen or morphed,
+	// forget each one destroyed. VerifyEnemyBases() drops a base once all its buildings are gone.
+	void RememberEnemyBuilding(BWAPI::Unit unit);
+	void ForgetEnemyBuilding(BWAPI::Unit unit);
+	// Lists the bases with a depot of ours, and takes off the ones we lost.
 	void SetOurBasePosition();
 	BWAPI::Position GetEnemyBasePosition();
 	BWAPI::Position GetNearestBasePosition(const BWAPI::Position& position);

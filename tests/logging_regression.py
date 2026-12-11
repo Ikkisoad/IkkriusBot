@@ -76,6 +76,10 @@ int main() {
     MatchLog::Event("air_morph","Zerg_Guardian");
     MatchLog::Event("queen_support","hydra_groups=2 supported=2 queens=2");
     MatchLog::Event("lurker_burrow","9");
+    MatchLog::Event("enemy_base_added","384,368");
+    MatchLog::Event("enemy_base_added","1600,400");
+    MatchLog::Event("enemy_base_dropped","384,368");
+    MatchLog::Event("our_base_lost","3200,3520");
     MatchLog::End("loss");
     BWAPI::game.frame=0;
     MatchLog::Start("HiveTech");
@@ -113,6 +117,7 @@ with tempfile.TemporaryDirectory(prefix='ikkrius-log-') as temporary:
     assert summary['queen_spells_accepted']=={'Ensnare':1}
     assert summary['air_morphs_accepted']=={'Zerg_Guardian':1}
     assert summary['lurker_burrows']==1
+    assert summary['enemy_bases_found']==2 and summary['enemy_bases_dropped']==1 and summary['our_bases_lost']==1
     assert summary['last_queen_support']['detail']=='hydra_groups=2 supported=2 queens=2'
     with paths[1].open('a') as stream: stream.write('{"unfinished":')
     assert module.summarize(paths[1])['malformed_lines']==1

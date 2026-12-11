@@ -144,7 +144,12 @@ Tracks base positions using **BWEM** analysis:
 
 - Caches all BWEM base positions at game start (`CacheBWEMBases`)
 - Identifies our main, natural, 3rd, 4th, and 5th bases
-- Tracks known enemy base positions and verifies them each frame
+- Tracks known enemy bases from the enemy buildings seen in them, and drops a base once all
+  its buildings are gone (`VerifyEnemyBases`, each frame); `GetEnemyBasePosition()` is the
+  first one still standing, at its building nearest the base's centre
+- Lists our bases with a depot of ours, and takes off the ones we lose (`SetOurBasePosition`)
+- Keeps the rules for both lists in [`visualstudio/BaseLists.h`](../visualstudio/BaseLists.h),
+  without BWAPI or BWEM, so `tests/bases_regression.py` checks them
 - Finds the next optimal expansion position (`GetNextExpansionPosition`)
 - Provides draw helpers for debug overlay
 
@@ -197,7 +202,7 @@ onStart()
 
 ```
 onFrame()
-  └── BasesTools::VerifyEnemyBases()
+  └── BasesTools::SetOurBasePosition() + VerifyEnemyBases()
   └── MapTools::onFrame()
   └── StarterBot::buildAdditionalSupply()
   └── currentBuildOrder->Execute()

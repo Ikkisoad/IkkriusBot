@@ -6,15 +6,19 @@
 #include "../src/starterbot/Tools.h"
 #include <random>
 #include "../BWEM/include/base.h"
+#include "../src/starterbot/MatchLog.h"
+#include "BaseLists.h"
 
 auto& bwem = BWEM::Map::Instance();  
 
 BWAPI::TilePosition mainBasePosition;
 //std::vector<BWAPI::Position> mainBasePosition;
-//TODO remove destroyed bases
-// Store all known enemy base positions
-std::vector<BWAPI::Position> enemyBasePositions;
+// Known enemy bases, each kept while one of its buildings may still stand
+static BaseLists::EnemyBases<BWAPI::Position> enemyBases;
+// Our bases: the ones with a resource depot of ours on their spot
 std::vector<BWAPI::Position> ourBasePositions;
+// The enemy bases as last written to the match log, so only changes are logged
+static std::vector<BWAPI::Position> loggedEnemyBases;
 
 // Store all base positions for easy reference
 static std::vector<BWAPI::Position> allBasePositions;
@@ -27,21 +31,57 @@ namespace BasesTools {
         int baseCount = bwem.BaseCount();
         Tools::print("Base count vvv");
         Tools::print(std::to_string(baseCount));
-        enemyBasePositions.clear();
+        enemyBases.Clear();
+        loggedEnemyBases.clear();
         mainBasePosition = BWAPI::TilePositions::None;
         CacheBWEMBases();
         ourBasePositions.clear();
     }
-    // Adds a new enemy base position if not already present
-    void SetEnemyBasePosition(const BWAPI::Position& pos) {
-        if (pos == BWAPI::Positions::None) return;
-        auto it = std::find(enemyBasePositions.begin(), enemyBasePositions.end(), pos);
-        if (it == enemyBasePositions.end()) {
-            enemyBasePositions.push_back(pos);
-        }
+
+    // Writes the bases that joined or left a list to the match log, as "x,y".
+    static void LogBaseChanges(const std::string& added, const std::string& removed,
+                               const std::vector<BWAPI::Position>& before, const std::vector<BWAPI::Position>& after) {
+        for (const auto& base : after)
+            if (std::find(before.begin(), before.end(), base) == before.end())
+                MatchLog::Event(added, std::to_string(base.x) + "," + std::to_string(base.y));
+        for (const auto& base : before)
+            if (std::find(after.begin(), after.end(), base) == after.end())
+                MatchLog::Event(removed, std::to_string(base.x) + "," + std::to_string(base.y));
     }
 
+    static bool IsEnemyBuilding(BWAPI::Unit unit) {
+        return unit && unit->exists() && unit->getType().isBuilding() &&
+            BWAPI::Broodwar->self()->isEnemy(unit->getPlayer());
+    }
+
+    // The base an enemy building belongs to: the nearest BWEM base in the building's area, or the
+    // building's own position when its area has no base (a proxy out on the map).
+    static BWAPI::Position EnemyBaseOf(BWAPI::Position building) {
+        std::vector<BWAPI::Position> areaBases;
+        if (const auto area = bwem.GetNearestArea(BWAPI::TilePosition(building))) {
+            for (const auto& base : area->Bases()) areaBases.push_back(base.Center());
+        }
+        return BaseLists::BaseOf(building, areaBases);
+    }
+
+    // Remembers an enemy building we can see, and lists the base it belongs to.
+    void RememberEnemyBuilding(BWAPI::Unit unit) {
+        if (!IsEnemyBuilding(unit)) return;
+        const int id = unit->getID();
+        const auto position = unit->getPosition();
+        if (enemyBases.Knows(id) && enemyBases.LastSeen(id) == position) return;
+        enemyBases.See(id, position, EnemyBaseOf(position));
+    }
+
+    // Forgets an enemy building that was destroyed; its base leaves the list with its last building.
+    void ForgetEnemyBuilding(BWAPI::Unit unit) {
+        if (unit) enemyBases.Forget(unit->getID());
+    }
+
+    // Lists the bases with a resource depot of ours on their spot, and takes off the ones whose depot is
+    // gone. The bases still held keep their order.
     void SetOurBasePosition() {
+        std::vector<BWAPI::Position> occupied;
         for (const auto& basePos : allBasePositions) {
             BWAPI::TilePosition tilePos(basePos);
             bool foundDepot = false;
@@ -53,61 +93,50 @@ namespace BasesTools {
                     break;
                 }
             }
-            if (foundDepot) {
-                // Only add if not already present
-                if (std::find(ourBasePositions.begin(), ourBasePositions.end(), basePos) == ourBasePositions.end()) {
-                    ourBasePositions.push_back(basePos);
-                }
-            }
+            if (foundDepot) occupied.push_back(basePos);
         }
+        auto kept = BaseLists::KeepOurBases(ourBasePositions, occupied);
+        LogBaseChanges("our_base_added", "our_base_lost", ourBasePositions, kept);
+        ourBasePositions = std::move(kept);
     }
 
     const std::vector<BWAPI::Position>& BasesTools::GetAllOurBasePositions() {
         return ourBasePositions;
     }
 
-    // Not working properly
+    // Checks every remembered enemy building against what is in sight: one we can see is followed (Terran
+    // buildings fly), one whose last tile is in sight without it is forgotten. A base stays listed while
+    // any of its buildings may still stand, so it is judged by the whole base, not by one tile.
     void BasesTools::VerifyEnemyBases() {
-		bool breakLoop = false;
-        const auto knownPositions = enemyBasePositions;
-        for (auto base : knownPositions) {
-            breakLoop = false;
-			BWAPI::TilePosition tilePosition = BWAPI::TilePosition(base);
-			if (!BWAPI::Broodwar->isVisible(tilePosition)) continue;
-            for (auto unit : BWAPI::Broodwar->getUnitsOnTile(tilePosition.x, tilePosition.y)) {
-                if (unit->getType() == BWAPI::UnitTypes::Resource_Vespene_Geyser) break;
-                if (unit->getType().isBuilding() && unit->exists()) {
-                    if (unit->getPlayer() != BWAPI::Broodwar->self() && BWAPI::Broodwar->neutral() != unit->getPlayer()) {
-						// If the building is an enemy building, do nothing
-						breakLoop = true;
-						break;
-					}
-                }
+        for (const int id : enemyBases.Buildings()) {
+            const auto unit = BWAPI::Broodwar->getUnit(id);
+            if (unit && unit->exists()) {
+                // Taken over, cancelled back into a Drone, or a refinery turned back into a geyser.
+                if (!IsEnemyBuilding(unit)) enemyBases.Forget(id);
+                else RememberEnemyBuilding(unit);
+                continue;
             }
-            if (breakLoop) continue;
-            RemoveEnemyBasePosition(base);
+            enemyBases.Unseen(id, BWAPI::Broodwar->isVisible(BWAPI::TilePosition(enemyBases.LastSeen(id))));
         }
+        LogBaseChanges("enemy_base_added", "enemy_base_dropped", loggedEnemyBases, enemyBases.Bases());
+        loggedEnemyBases = enemyBases.Bases();
     }
 
-    // Returns the first known enemy base position, or BWAPI::Positions::None if none exist
+    // Where the first known enemy base still standing is: its building nearest the base's centre (its
+    // depot while that stands), or BWAPI::Positions::None if no enemy base is known
     BWAPI::Position GetEnemyBasePosition() {
-        if (!enemyBasePositions.empty()) {
-            return enemyBasePositions.front();
-        }
-        return BWAPI::Positions::None;
+        return enemyBases.Target(BWAPI::Positions::None);
     }
 
-    // Removes a specific enemy base position if it exists
+    // Forgets the enemy buildings remembered at a position (one we took over); their base is dropped
+    // with its last building
     void RemoveEnemyBasePosition(const BWAPI::Position pos) {
-        auto it = std::remove(enemyBasePositions.begin(), enemyBasePositions.end(), pos);
-        if (it != enemyBasePositions.end()) {
-            enemyBasePositions.erase(it, enemyBasePositions.end());
-        }
+        enemyBases.ForgetAt(pos);
     }
 
     // Returns all known enemy base positions
     const std::vector<BWAPI::Position>& GetAllEnemyBasePositions() {
-        return enemyBasePositions;
+        return enemyBases.Bases();
     }
 
     // Checks a square area of tiles around the given position for enemy buildings.
@@ -289,7 +318,7 @@ namespace BasesTools {
     }
 
     void BasesTools::DrawEnemyBases(BWAPI::Color color) {
-        for (const auto& pos : enemyBasePositions) {
+        for (const auto& pos : enemyBases.Bases()) {
             BWAPI::Broodwar->drawCircleMap(pos, 5, color, true);
             BWAPI::Broodwar->drawTextMap(pos, "Enemy Base\n %i %i", pos.x, pos.y);
         }

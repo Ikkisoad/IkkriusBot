@@ -205,7 +205,7 @@ Run every regression suite with one command, from any shell:
 python tests/run_all.py
 ```
 
-It finds Visual Studio's C++ tools and loads them itself when `cl` isn't on PATH, runs the nine
+It finds Visual Studio's C++ tools and loads them itself when `cl` isn't on PATH, runs the ten
 suites, and prints which passed (`python tests/run_all.py micro mining` runs only the suites
 whose names contain those words). Each suite can also run on its own, from a Visual Studio
 developer PowerShell:
@@ -220,6 +220,7 @@ python tests/air_micro_regression.py
 python tests/mining_regression.py
 python tests/placement_regression.py
 python tests/learning_regression.py
+python tests/bases_regression.py
 ```
 
 The build also adds macro Hatcheries when larvae limit production and lowers gas staffing
@@ -407,6 +408,14 @@ Army and economy rules in the Adaptive build:
   on the average position of every unit. Only units running ahead of the body wait for
   it. Units behind it keep marching, and the army heads for the known enemy base nearest
   to it.
+- **Known bases**: an enemy base is known from the enemy buildings seen in it, each counted
+  for the nearest base in its map area (a building out in the open, like a proxy, counts
+  on its own). The base stays known while any of them may still stand, and is dropped once
+  all of them are destroyed or seen gone. The army, scouts and raids that have no nearer
+  target head for the first enemy base found, at its building nearest the base's centre:
+  its Hatchery, Nexus or Command Center while that stands. Our own bases leave our list when
+  their Hatchery dies, so Overlords stop flying to them. Logs record `enemy_base_added`,
+  `enemy_base_dropped`, `our_base_added` and `our_base_lost`.
 - **Nydus Canal**: compositions that are at least half ground units go Hive after the
   natural and connect the main to the Hatchery closest to the enemy. Ground units use the
   canal when it cuts their walk (`nydus` events).

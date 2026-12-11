@@ -70,6 +70,7 @@ void StarterBot::onFrame()
         Tools::DrawUnitHealthBars();
         drawDebugInformation();
     }
+    BasesTools::SetOurBasePosition();
     BasesTools::VerifyEnemyBases();
     m_mapTools.onFrame();
     buildAdditionalSupply();
@@ -144,6 +145,7 @@ void StarterBot::onUnitDestroy(BWAPI::Unit unit)
 {
     MatchLog::ObserveEnemy(unit);
     MatchLog::UnitEvent("destroy", unit);
+    BasesTools::ForgetEnemyBuilding(unit);
     currentBuildOrder->onUnitDestroy(unit);
 }
 
@@ -153,6 +155,8 @@ void StarterBot::onUnitMorph(BWAPI::Unit unit)
 {
     MatchLog::ObserveEnemy(unit);
     MatchLog::UnitEvent("morph", unit);
+    // An enemy Drone turning into a building in sight never "shows", so it is remembered here.
+    BasesTools::RememberEnemyBuilding(unit);
     currentBuildOrder->onUnitMorph(unit);
 }
 
@@ -243,7 +247,7 @@ void StarterBot::onUnitShow(BWAPI::Unit unit)
 { 
     MatchLog::ObserveEnemy(unit);
     if (BWAPI::Broodwar->self()->isEnemy(unit->getPlayer()) && unit->getType().isBuilding()) {
-        BasesTools::SetEnemyBasePosition(unit->getPosition());
+        BasesTools::RememberEnemyBuilding(unit);
         MatchLog::UnitEvent("enemy_building_seen", unit);
     }
     currentBuildOrder->onUnitShow(unit);
