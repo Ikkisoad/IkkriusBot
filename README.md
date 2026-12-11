@@ -1,6 +1,6 @@
 # IkkriusBot
 
-A **StarCraft: Brood War** Zerg AI bot built with [BWAPI 4.4.0](https://bwapi.github.io/). IkkriusBot plays aggressive Zerg early-game strategies against any opponent, tracks match statistics per opponent/map/strategy, and includes a self-tuning Genetic build-order engine.
+A **StarCraft: Brood War** Zerg AI bot built with [BWAPI 4.4.0](https://bwapi.github.io/). IkkriusBot plays its Adaptive build against any opponent, switching Zerg army compositions mid-match and learning its compositions and timings between games. It also tracks match statistics per opponent/map/strategy and keeps other build orders (HiveTech, MutaHive, the pool rushes, Overpool, Genetic) for testing.
 
 > Forked from [STARTcraft](https://github.com/davechurchill/STARTcraft) — the BWAPI C++ starter template.
 
@@ -9,10 +9,10 @@ A **StarCraft: Brood War** Zerg AI bot built with [BWAPI 4.4.0](https://bwapi.gi
 ## Features
 
 - **Adaptive compositions** — nine Zerg army compositions that switch mid-match on scouted enemy tech, with step timings evolved by a genetic algorithm and composition choice learned by reinforcement
-- **Multiple build orders** — 4-Pool, 5-Pool, 6-Pool, 7-Pool, 8-Pool, Overpool, HiveTech, MutaHive, and Genetic
+- **Multiple build orders** — Adaptive is the default; HiveTech and MutaHive are played when `IKKRIUS_STRATEGY` names them. 4-Pool, 5-Pool, 6-Pool, 7-Pool, 8-Pool, Overpool, and Genetic are kept in the code and played only by changing the build `StarterBot::onStart()` picks
 - **Micromanagement system** — Aggressive, Defensive, and Neutral modes with smart attack, kite, flee, and scouting routines
 - **Base tracking** — BWEM-powered map analysis, expansion finding, and enemy base detection
-- **Match statistics** — Win-rate logging per opponent × race × map × strategy, used to pick the best strategy next game
+- **Match statistics** — Win-rate logging per opponent × race × map × strategy to `src/starterbot/stats/data/strats-v1.csv` after every game, summarized by `tools/analyze_stats.py`. The bot doesn't read it to pick its build
 - **Replay parser** — Basic replay analysis mode
 - **Debug overlay** — Toggleable on-screen display of unit health, commands, bounding boxes, and map data
 
@@ -113,10 +113,14 @@ IkkriusBot/
 │       ├── Factory/
 │       │   └── BuildOrderFactory.h  # Factory that instantiates build orders
 │       ├── buildorders/        # Concrete build order implementations
+│       │   ├── Adaptive        # Default build: learned compositions and timings
+│       │   ├── HiveTech        # Hydra/Lurker into Hive (IKKRIUS_STRATEGY=HiveTech)
+│       │   ├── MutaHive        # Mutalisks into Hive (IKKRIUS_STRATEGY=MutaHive)
 │       │   ├── 4Pool – 8Pool   # Zergling rush variants
 │       │   ├── Overpool        # Safe expand-into-pool opener
-│       │   ├── Genetic         # Adaptive/self-tuning build order
+│       │   ├── Genetic         # Self-tuning build-action sequence
 │       │   └── BuildOrderTools # Shared helpers for build orders
+│       ├── learning/           # BWAPI-free learning core used by Adaptive
 │       └── stats/              # Win-rate statistics
 │           ├── stats.h/.cpp
 │           └── data/           # Runtime CSV data (gitignored)

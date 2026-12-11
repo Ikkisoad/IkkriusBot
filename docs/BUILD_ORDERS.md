@@ -71,7 +71,7 @@ Additional state tracked:
 **Micro:** Uses `Micro::BasicAttackAndScoutLoop()` — scouts and attacks with available units.
 
 > [!TIP]
-> `StarterBot::onStart()` selects `BuildOrderType::Adaptive` by default. Change the factory call there to switch strategies.
+> `StarterBot::onStart()` selects `BuildOrderType::Adaptive` unless `IKKRIUS_STRATEGY` names `MutaHive` or `HiveTech`. No value selects Overpool, the pool rushes or Genetic: change the build `onStart()` picks to play one (see [Strategy Selection](#strategy-selection)).
 
 ---
 
@@ -144,15 +144,18 @@ struct BuildAction {
 
 ## Strategy Selection
 
-`Stats::readStrategy()` reads `src/starterbot/stats/data/strats-v1.csv` and returns the strategy name with the highest win rate for the current opponent + map combination.
+`StarterBot::onStart()` picks the build from the `IKKRIUS_STRATEGY` environment variable:
 
-Selection priority:
-1. Best win rate against this **specific opponent** on this **map**
-2. Best win rate against this **opponent's race** on this **map**
-3. `"Default"` if no data exists
+| `IKKRIUS_STRATEGY` | Build played |
+|--------------------|--------------|
+| not set, or any other value | `Adaptive` |
+| `MutaHive` | `MutaHive` |
+| `HiveTech` | `HiveTech` |
+
+The values must match exactly (case-sensitive). The pool rushes, Overpool and Genetic are still in `BuildOrderFactory`, but no value selects them: they are played only by changing `selectedBuildOrder` in `onStart()`. MutaHive and HiveTech are described in the README section *Queen support and air strategy*. Inside Adaptive, `IKKRIUS_COMP` locks a composition (name or 1-14) and `IKKRIUS_LEARNING=0` plays the best known genome without exploring; see *Adaptive compositions and learning* in the README.
 
 > [!NOTE]
-> The result of `readStrategy()` is currently not wired to `BuildOrderFactory::Create()`. The call is hardcoded to `Overpool`. To enable adaptive selection, map the returned string to a `BuildOrderType` enum value and pass it to the factory.
+> The win-rate stats don't choose the build. `StarterBot::onEnd()` still adds each result to `src/starterbot/stats/data/strats-v1.csv` through `Stats::updateWinRateFile()`, and only `tools/analyze_stats.py` reads that file. `Stats::readStrategy()`, which returns the strategy with the best win rate against this opponent on this map (then against the opponent's race on this map, then `"Default"`), is not called.
 
 ---
 

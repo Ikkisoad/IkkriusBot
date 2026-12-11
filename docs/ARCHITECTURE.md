@@ -26,6 +26,10 @@ flowchart TD
     StarterBot["StarterBot\n(top-level bot)"]
     BuildOrder["BuildOrder\n(abstract base)"]
     Factory["BuildOrderFactory\n(singleton factory)"]
+    Adaptive["Adaptive\n(default build)"]
+    HiveTech["HiveTech"]
+    MutaHive["MutaHive"]
+    Learning["Learning namespace\n(genome + bandit, no BWAPI)"]
     Pool4["4Pool"]
     Pool5["5Pool"]
     Pool6["6Pool"]
@@ -49,7 +53,14 @@ flowchart TD
     StarterBot --> BasesTools
     StarterBot --> Stats
     Factory --> BuildOrder
+    Factory --> Adaptive & HiveTech & MutaHive
     Factory --> Pool4 & Pool5 & Pool6 & Pool7 & Pool8 & Overpool & Genetic
+    Adaptive & HiveTech --> BuildOrder
+    MutaHive --> HiveTech
+    Adaptive --> Learning
+    Adaptive & HiveTech --> Micro
+    Adaptive & HiveTech --> Tools
+    Adaptive & HiveTech --> BasesTools
     Pool4 & Pool5 & Pool6 & Pool7 & Pool8 & Overpool & Genetic --> BuildOrder
     Pool4 & Pool5 & Pool6 & Pool7 & Pool8 & Overpool --> Micro
     Pool4 & Pool5 & Pool6 & Pool7 & Pool8 & Overpool --> Tools
@@ -74,7 +85,7 @@ flowchart TD
 The top-level orchestrator. Implements all BWAPI event callbacks (`onStart`, `onFrame`, `onEnd`, `onUnitCreate`, etc.) and delegates to the active `BuildOrder`, `MapTools`, `BasesTools`, `Micro`, and `Stats`.
 
 Key responsibilities:
-- **Strategy selection** — On `onStart`, reads historical stats to pick the best build order for the opponent/map, then delegates to `BuildOrderFactory::Create()`
+- **Strategy selection** — On `onStart`, picks `Adaptive`, or `MutaHive`/`HiveTech` when the `IKKRIUS_STRATEGY` environment variable names one, then delegates to `BuildOrderFactory::Create()`. The win-rate stats are not read; `onEnd` only writes the result to them
 - **Supply management** — `buildAdditionalSupply()` runs every frame to prevent supply blocks
 - **Enemy base tracking** — `onUnitShow()` infers enemy base location from visible enemy buildings
 - **Debug overlay** — draws unit health bars, bounding boxes, and commands when in debug mode
@@ -100,7 +111,7 @@ All concrete build orders use the **singleton pattern** (`static Instance()` met
 
 Simple static factory. Maps `BuildOrderType` enum values to their singleton instances.
 
-Available types: `FourPool`, `FivePool`, `SixPool`, `SevenPool`, `EightPool`, `Genetic`, `Overpool`, `HiveTech`, `MutaHive`, `Adaptive` (default).
+Available types: `FourPool`, `FivePool`, `SixPool`, `SevenPool`, `EightPool`, `Genetic`, `Overpool`, `HiveTech`, `MutaHive`, `Adaptive` (default). `StarterBot::onStart()` asks only for `Adaptive`, `MutaHive` or `HiveTech`; the others are played by changing the type it passes.
 
 `Adaptive` depends on the BWAPI-free `Learning` module ([`src/starterbot/learning/Learning.h`](../src/starterbot/learning/Learning.h)), which holds the composition specs, the timing genome and genetic algorithm, and the composition bandit.
 
@@ -161,8 +172,10 @@ Persists match results to `src/starterbot/stats/data/strats-v1.csv`. Format:
 opponent,opponentRace,mapHash,strategy,games,wins
 ```
 
-- `readStrategy()` — reads the CSV on game start and returns the strategy with the highest win rate for the current opponent+map combination, falling back to best win rate against the opponent's race.
-- `updateWinRateFile()` — appends or updates the relevant row after every game.
+- `updateWinRateFile()` — appends or updates the relevant row after every game (called from `StarterBot::onEnd()`).
+- `readStrategy()` — returns the strategy with the highest win rate for an opponent+map combination, falling back to best win rate against the opponent's race. Nothing calls it: the build is not chosen from the stats.
+
+The bot only writes the CSV. `tools/analyze_stats.py` reads it and summarizes win rates per strategy and race (or per opponent).
 
 ### `Tools` namespace — [`src/starterbot/Tools.h`](../src/starterbot/Tools.h)
 
@@ -185,16 +198,18 @@ Third-party Brood War Easy Map library. Provides terrain analysis, chokepoint de
 
 ```
 onStart()
-  └── Stats::readStrategy(opponent, race, mapHash)
-        └── reads strats-v1.csv → returns best strategy name
-  └── BuildOrderFactory::Create(BuildOrderType::Overpool)   ← currently hardcoded
-  └── BasesTools::Initialize() + FindExpansions()
-  └── MapTools::onStart()
+  └── pick the build: Adaptive, or IKKRIUS_STRATEGY = MutaHive | HiveTech
+  └── BasesTools::Initialize()
+  └── BuildOrderFactory::Create(selectedBuildOrder)
+  └── MapTools::onStart() + BasesTools::FindExpansions()
+  └── MatchLog::Start(build name)
   └── currentBuildOrder->onStart()
+        └── Adaptive: loads bin/learning/adaptive-<race>.txt, takes this game's genome,
+            picks the opening composition (or the one IKKRIUS_COMP locks)
 ```
 
 > [!NOTE]
-> Strategy selection from stats is read but the selected build order is currently hardcoded to `Overpool`. See [`docs/CONTRIBUTING.md`](CONTRIBUTING.md) for how to wire stats selection into the factory call.
+> The build is not chosen from the win-rate stats. `onEnd()` writes each result to `strats-v1.csv` through `Stats::updateWinRateFile()`, and only `tools/analyze_stats.py` reads it; `Stats::readStrategy()` is not called. Any other `IKKRIUS_STRATEGY` value plays `Adaptive`.
 
 ---
 

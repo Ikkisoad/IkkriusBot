@@ -117,13 +117,27 @@ case BuildOrderType::MutaliskOpener: return &MutaliskOpener::Instance();
 
 Open `visualstudio/IkkriusBot.sln`, right-click the `StarterBot` project → **Add → Existing Item**, and add both `MutaliskOpener.h` and `MutaliskOpener.cpp`.
 
-### 5. Select the strategy
+### 5. Make it playable
 
-In `src/starterbot/StarterBot.cpp`, change the factory call:
+`StarterBot::onStart()` plays `Adaptive` unless the `IKKRIUS_STRATEGY` environment variable names another build; the win-rate stats don't choose it. Give the new build its own value there, in `src/starterbot/StarterBot.cpp`:
 
 ```cpp
-currentBuildOrder = BuildOrderFactory::Create(BuildOrderType::MutaliskOpener);
+auto selectedBuildOrder = BuildOrderType::Adaptive;
+if (const char* requested = std::getenv("IKKRIUS_STRATEGY")) {
+    if (std::string(requested) == "MutaHive") selectedBuildOrder = BuildOrderType::MutaHive;
+    else if (std::string(requested) == "HiveTech") selectedBuildOrder = BuildOrderType::HiveTech;
+    else if (std::string(requested) == "MutaliskOpener") selectedBuildOrder = BuildOrderType::MutaliskOpener;
+}
 ```
+
+Then launch with it set (see the README):
+
+```powershell
+$env:IKKRIUS_STRATEGY = 'MutaliskOpener'
+.\bin\RunStarterBotAndStarcraft.bat
+```
+
+To make it the default instead, change `BuildOrderType::Adaptive` in the first line.
 
 ---
 
@@ -159,13 +173,13 @@ void Micro::SmartHoldPosition(BWAPI::Unit unit) {
 
 ## Working with Statistics
 
-Win-rate data is stored in `src/starterbot/stats/data/strats-v1.csv`:
+Win-rate data is stored in `src/starterbot/stats/data/strats-v1.csv`. `StarterBot::onEnd()` adds every result to it through `Stats::updateWinRateFile()`:
 
 ```
 opponent,opponentRace,mapHash,strategy,games,wins
 ```
 
-This file is **gitignored** (it's generated at runtime). Seed it manually to bootstrap strategy selection:
+This file is **gitignored** (it's generated at runtime). Example rows:
 
 ```
 SomeBot,Zerg,a1b2c3d4,Overpool,5,3
@@ -174,24 +188,16 @@ SomeBot,Zerg,a1b2c3d4,EightPool,3,1
 
 The `mapHash` is the BWAPI map hash string (`BWAPI::Broodwar->mapHash()`).
 
-### Wiring adaptive strategy selection
+### Reading the stats
 
-Currently `StarterBot::onStart()` hardcodes `BuildOrderType::Overpool`. To enable data-driven selection:
+The bot only writes this file. `tools/analyze_stats.py` reads it and summarizes win rates per strategy and race:
 
-```cpp
-// In StarterBot.cpp, onStart():
-auto strategyName = Stats::readStrategy(opponentName, opponentRace, BWAPI::Broodwar->mapHash());
-
-// Map strategy name to enum:
-static const std::unordered_map<std::string, BuildOrderType> stratMap = {
-    {"FourPool",    BuildOrderType::FourPool},
-    {"Overpool",    BuildOrderType::Overpool},
-    // ... add all strategies
-};
-auto it = stratMap.find(strategyName);
-BuildOrderType selected = (it != stratMap.end()) ? it->second : BuildOrderType::Overpool;
-currentBuildOrder = BuildOrderFactory::Create(selected);
+```powershell
+python tools/analyze_stats.py --strategy Adaptive
+python tools/analyze_stats.py --strategy Adaptive --by-opponent
 ```
+
+The stats don't choose the build: `StarterBot::onStart()` plays `Adaptive`, or the build `IKKRIUS_STRATEGY` names (see [step 5](#5-make-it-playable)), and Adaptive learns which compositions to play from its own files in `bin/learning/`. `Stats::readStrategy()` returns the strategy with the best win rate for an opponent and map, but nothing calls it.
 
 ---
 
