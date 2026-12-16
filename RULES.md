@@ -47,7 +47,7 @@ Quick-reference rules for development on this codebase, including AI-assisted wo
 
 ## Stats Rules
 
-14. **Stats files are gitignored.** `src/starterbot/stats/data/*.csv` is never committed. Seed the file locally if needed for testing.
+14. **The win-rate stats are committed.** `onEnd()` adds every game's result to `src/starterbot/stats/data/strats-v1.csv`, the record of every game the bot has played. Commit it when it has new games, on its own or with the change those games were played on. `strats-v0.csv` (from before the enemy race was recorded) and the Genetic build's files in `bin/` (`genetic_build_log.csv`, `genetic_build_log.txt`, `best_build_orders.txt`, its runs of May 2025) are kept in git the same way. Adaptive's learning (`bin/learning/`) and the match logs (`bin/logs/`) stay local and gitignored.
 
 15. **The stats key is `opponent + race + mapHash + strategyName`.** Any change to `GetName()` in a build order breaks existing CSV rows for that strategy.
 
@@ -55,7 +55,7 @@ Quick-reference rules for development on this codebase, including AI-assisted wo
 
 ## Visual Studio / Build Rules
 
-16. **The project file is `visualstudio/IkkriusBot.sln`.** Always build and run from here on Windows. Do not use the Linux Makefile on Windows.
+16. **The project file is `visualstudio/IkkriusBot.sln`.** Always build and run from here on Windows. Do not use the Linux Makefile on Windows. The bot it builds is committed: `bin/IkkriusBot.exe` (Release | Win32) goes in the same commit as the code it was built from, so the committed exe plays the committed code, and `bin/IkkriusBot_d.exe` (Debug) whenever it is rebuilt.
 
 17. **Shared source headers live in `visualstudio/`.** `BasesTools.h/.cpp` and `BuildOrder.h` are in `visualstudio/` — include them with their established relative paths (`../../../visualstudio/BasesTools.h`, etc.). Do not move them.
 

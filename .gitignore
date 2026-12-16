@@ -27,12 +27,9 @@ bin/ReplayData.txt
 bin/ReplayParser.exe
 bin/RunReplayParserAndStarcraft.bat
 bin/replaydata
-# Runtime-generated data files
-bin/genetic_build_log.csv
-bin/genetic_build_log.txt
-bin/best_build_orders.txt
+# Runtime-generated data files. The win-rate CSVs in src/starterbot/stats/data/
+# and the Genetic build's files in bin/ are committed on purpose (RULES.md 14).
 bin/game_stats.csv
-src/starterbot/stats/data/*.csv
 # Linux
 bin_linux/src
 !libgcc_s_dw2-1.dll

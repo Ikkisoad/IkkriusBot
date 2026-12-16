@@ -123,7 +123,7 @@ IkkriusBot/
 │       ├── learning/           # BWAPI-free learning core used by Adaptive
 │       └── stats/              # Win-rate statistics
 │           ├── stats.h/.cpp
-│           └── data/           # Runtime CSV data (gitignored)
+│           └── data/           # Win-rate CSVs, written each game and committed
 ├── visualstudio/               # Visual Studio project files + shared source
 │   ├── IkkriusBot.sln
 │   ├── BasesTools.h/.cpp       # Base position tracking (BWEM integration)

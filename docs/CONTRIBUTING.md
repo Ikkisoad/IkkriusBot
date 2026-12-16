@@ -179,7 +179,7 @@ Win-rate data is stored in `src/starterbot/stats/data/strats-v1.csv`. `StarterBo
 opponent,opponentRace,mapHash,strategy,games,wins
 ```
 
-This file is **gitignored** (it's generated at runtime). Example rows:
+This file is **committed** (RULES.md 14): it is the record of every game played, so commit it when it has new games. Example rows:
 
 ```
 SomeBot,Zerg,a1b2c3d4,Overpool,5,3

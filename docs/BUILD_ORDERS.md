@@ -132,7 +132,7 @@ struct BuildAction {
 | `AnalyzeBuildOrderResults()` | Evaluates the game outcome and logs to CSV |
 | `LogEvent(event)` | Appends a timestamped event string to `bin/genetic_build_log.txt` |
 
-### Output Files *(gitignored)*
+### Output Files *(committed: its runs of May 2025, RULES.md 14)*
 
 | File | Content |
 |------|---------|
