@@ -31,12 +31,18 @@ taken in. So save, then say so.
     wire `Stats::readStrategy()` in so the bot picks its build per opponent and map from
     `strats-v1.csv`? Provisional default: fix the docs, since Adaptive already learns which
     compositions to play.
-- [N5](ROADMAP.md#n5) (files committed against RULES.md 14; not built yet). Your choices:
+- [N5](docs/roadmap-built.md#n5-rulesmd-says-the-stats-file-is-never-committed-it-is) (files committed against RULES.md 14; built
+  16 December 2026 with the provisional defaults: everything stays committed and RULES.md 14 and
+  16 say so). Your choices:
   - `strats-v1.csv`: keep committing it, as your stats commits have done, and change rule 14 to
     say so, or take it out of git (it stays on disk)? Provisional default: keep committing it.
+    Built: kept.
   - `bin/IkkriusBot.exe` and `bin/IkkriusBot_d.exe`: keep them in git, or take them out (they
     stay on disk, and each build stops showing up as a change)? Provisional default: keep them,
-    as today.
+    as today. Built: kept, the Release exe in the same commit as its code.
+  - The Genetic build's three files in `bin/` (its runs of May 2025) and `strats-v0.csv` (the
+    stats from before the enemy race was recorded): keep them in git as a record, or take them
+    out (they stay on disk)? Built: kept.
 
 **Tier C**
 - [N6](ROADMAP.md#n6) (learning against a Random opponent; not built yet). Your choices:

@@ -167,6 +167,44 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
     - **For you to decide:** whether the stats should pick the build after all (the question
       on N4 in [QUESTIONS.md](../QUESTIONS.md) stays open; that would be a new item).
 
+### N5. RULES.md says the stats file is never committed; it is
+
+- <a id="n5"></a>N5. **RULES.md says the stats file is never committed; it is (S).** Added
+  9 December 2026, from RULES.md 14: "**Stats files are gitignored.**
+  `src/starterbot/stats/data/*.csv` is never committed."
+  - `strats-v1.csv` is tracked, so `.gitignore` doesn't apply to it. Fourteen commits since
+    11 September 2026 updated it, four of them named for it ("Refresh strategy matchup stats",
+    "Update Adaptive matchup stats", ...).
+  - `bin/IkkriusBot.exe` and `bin/IkkriusBot_d.exe` are tracked too, and every build changes them
+    (the sessions of 26 September asked each time whether to include them). So are the Genetic
+    build's three files in `bin/` that `.gitignore` lists as runtime data.
+  - Either the rule says these are committed on purpose (provisional default, as your stats
+    commits have done), or they come out of git with `git rm --cached` and stay on disk. A
+    question in [QUESTIONS.md](../QUESTIONS.md).
+  - **Done when:** RULES.md, `.gitignore` and what git tracks agree.
+  - ✅ **Built (16 December 2026), with the provisional defaults: they stay committed, and the
+    rules say so.** No code changed, and nothing came out of git.
+    - **RULES.md 14** is now "The win-rate stats are committed": `strats-v1.csv` is the record of
+      every game played, committed when it has new games (on its own or with the change they were
+      played on); `strats-v0.csv` (before the enemy race was recorded) and the Genetic build's
+      three files in `bin/` (its runs of May 2025) are kept the same way; `bin/learning/` and
+      `bin/logs/` stay local and gitignored.
+    - **RULES.md 16** adds that the bot it builds is committed: `bin/IkkriusBot.exe` (Release |
+      Win32) in the same commit as the code it was built from, as N2's commit did, and
+      `bin/IkkriusBot_d.exe` (Debug) whenever it is rebuilt.
+    - **`.gitignore`** no longer lists `src/starterbot/stats/data/*.csv` or the Genetic build's
+      three files; a comment says they are committed on purpose. `bin/game_stats.csv`, which
+      nothing writes or tracks, stays ignored.
+    - **The docs:** the README's project tree, BUILD_ORDERS' Genetic "Output Files" and
+      CONTRIBUTING's "Working with Statistics" called these files gitignored; they now say
+      committed.
+    - **Tests:** none (rules and docs only). `git ls-files -ci --exclude-standard`, which lists
+      tracked files that `.gitignore` would exclude, listed five files before and none after.
+    - **Try by hand:** read RULES.md 14 and 16.
+    - **For you to decide:** the N5 question in [QUESTIONS.md](../QUESTIONS.md) stays open, now
+      with a third choice: the Genetic build's three files and `strats-v0.csv`, kept in git as a
+      record (built) or taken out.
+
 ## C. Bigger improvements
 
 ## D. New strategies and features (last)

@@ -90,7 +90,6 @@ items wait for that one to land first (they change the same code).
 - N3 (S) - the Linux build (make) can't link (waits on you: this PC has no mingw-w64, make or WSL to check a fix on; see QUESTIONS.md)
 
 **Tier B**
-- N5 (S) - RULES.md says the stats file is never committed; it is
 
 **Tier C**
 - N6 (M) - against a Random opponent, the opening and the timings learn in one shared pool
@@ -155,19 +154,7 @@ Checked and not added:
 
 #### B. Small improvements
 - N4. The docs say the stats pick the strategy; the bot always plays Adaptive. ✅ Built 11 December 2026 ([notes](docs/roadmap-built.md#n4-the-docs-say-the-stats-pick-the-strategy-the-bot-always-plays-adaptive)).
-- <a id="n5"></a>N5. **RULES.md says the stats file is never committed; it is (S).** Added
-  9 December 2026, from RULES.md 14: "**Stats files are gitignored.**
-  `src/starterbot/stats/data/*.csv` is never committed."
-  - `strats-v1.csv` is tracked, so `.gitignore` doesn't apply to it. Fourteen commits since
-    11 September 2026 updated it, four of them named for it ("Refresh strategy matchup stats",
-    "Update Adaptive matchup stats", ...).
-  - `bin/IkkriusBot.exe` and `bin/IkkriusBot_d.exe` are tracked too, and every build changes them
-    (the sessions of 26 September asked each time whether to include them). So are the Genetic
-    build's three files in `bin/` that `.gitignore` lists as runtime data.
-  - Either the rule says these are committed on purpose (provisional default, as your stats
-    commits have done), or they come out of git with `git rm --cached` and stay on disk. A
-    question in [QUESTIONS.md](QUESTIONS.md).
-  - **Done when:** RULES.md, `.gitignore` and what git tracks agree.
+- N5. RULES.md says the stats file is never committed; it is. ✅ Built 16 December 2026 ([notes](docs/roadmap-built.md#n5-rulesmd-says-the-stats-file-is-never-committed-it-is)).
 
 #### C. Bigger improvements
 - <a id="n6"></a>N6. **Against a Random opponent, the opening and the timings learn in one shared
